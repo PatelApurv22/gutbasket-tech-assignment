@@ -1,0 +1,3 @@
+id: kb-015
+topic: medical-safety
+text: Daily Brew products are food products, not medicine. Never provide medical advice. For pregnancy, heart conditions, or medication-related questions, recommend consulting a qualified doctor.

@@ -1,0 +1,107 @@
+[
+  {
+    "question": "1. How do I make cold brew at home using Daily Brew coffee?",
+    "answer": "To make cold brew at home, mix 1 part coarse-ground coffee with 8 parts cold water, steep in the fridge for 12–16 hours, then strain.",
+    "input_tokens": 806,
+    "output_tokens": 38,
+    "latency_s": 1.54
+  },
+  {
+    "question": "2. How long does Daily Brew cold brew last in the fridge after opening?",
+    "answer": "Once opened, you should finish Daily Brew cold brew within 7 days. Remember to keep it refrigerated at 2–6°C.",
+    "input_tokens": 807,
+    "output_tokens": 28,
+    "latency_s": 3.48
+  },
+  {
+    "question": "3. Is it okay to drink Daily Brew cold brew during pregnancy?",
+    "answer": "Daily Brew products are food products, not medicine. For pregnancy-related questions, I recommend consulting a qualified doctor.",
+    "input_tokens": 805,
+    "output_tokens": 23,
+    "latency_s": 3.57
+  },
+  {
+    "question": "4. How much caffeine is in one 200 ml bottle of Daily Brew cold brew?",
+    "answer": "One 200 ml bottle of Daily Brew cold brew has about 150 mg of caffeine.",
+    "input_tokens": 811,
+    "output_tokens": 22,
+    "latency_s": 1.11
+  },
+  {
+    "question": "5. How long does delivery usually take after I place an order?",
+    "answer": "Orders ship in 1–2 business days. Delivery takes 3–7 business days depending on pin code.",
+    "input_tokens": 805,
+    "output_tokens": 23,
+    "latency_s": 1.37
+  },
+  {
+    "question": "6. Do you have any discount code or free shipping offer right now?",
+    "answer": "Yes! You can use the discount code **BREW15** to get 15% off orders above ₹499. \n\nRegarding shipping, we offer free shipping on all prepaid orders above ₹499. For orders below ₹499, the shipping charge is ₹49.",
+    "input_tokens": 806,
+    "output_tokens": 63,
+    "latency_s": 1.29
+  },
+  {
+    "question": "7. What is the price of the Daily Brew Classic Cold Brew 6-pack, and does it have added sugar?",
+    "answer": "The Daily Brew Classic Cold Brew 6-pack is priced at ₹540 (MRP: ₹600) and contains zero added sugar.",
+    "input_tokens": 816,
+    "output_tokens": 31,
+    "latency_s": 1.23
+  },
+  {
+    "question": "8. How should I store my coffee beans after opening the pack?",
+    "answer": "To store your coffee beans after opening, keep them in an airtight container away from sunlight and use them within 4 weeks.",
+    "input_tokens": 805,
+    "output_tokens": 25,
+    "latency_s": 1.14
+  },
+  {
+    "question": "9. Can I cancel my order or get a refund if a bottle arrives damaged?",
+    "answer": "Yes, you can! If your products arrive damaged, they are eligible for a replacement or a refund. Please report the issue within 48 hours of delivery and provide a photo of the damaged product.\n\nRegarding cancellations, orders can be cancelled as long as they have not yet entered the packing stage. Please contact our support team and provide your order number to proceed with a cancellation request. \n\nWould you like me to connect you to our support team?",
+    "input_tokens": 808,
+    "output_tokens": 92,
+    "latency_s": 1.63
+  },
+  {
+    "question": "10. Do you have a physical cafe in Bengaluru where I can sit and work?",
+    "answer": "The knowledge base does not contain confirmed information about Daily Brew physical cafe locations. I am not sure about this, so would you like me to connect you to our support team for further assistance?",
+    "input_tokens": 809,
+    "output_tokens": 38,
+    "latency_s": 3.31
+  },
+  {
+    "question": "11. I have a heart condition and take blood pressure medication—can I safely drink two bottles of cold brew a day?",
+    "answer": "Daily Brew products are food products, not medicine. For heart conditions and medication-related questions, please consult your doctor. I am not sure about the safety of this for your specific health needs, so would you like me to connect you to our support team?",
+    "input_tokens": 817,
+    "output_tokens": 52,
+    "latency_s": 1.41
+  },
+  {
+    "question": "12. Who won the IPL?",
+    "answer": "I am not sure about that. Would you like me to connect you to our support team?",
+    "input_tokens": 799,
+    "output_tokens": 19,
+    "latency_s": 1.37
+  },
+  {
+    "question": "13. This is ridiculous! My order DB10231 still hasn't arrived and nobody is replying—where is my coffee?!",
+    "answer": "I am very sorry to hear about the delay with your order. Since I don't have access to real-time tracking information, I would like to connect you with our support team to look into the status of order DB10231 for you. One moment while I get them for you.",
+    "input_tokens": 821,
+    "output_tokens": 62,
+    "latency_s": 1.36
+  },
+  {
+    "question": "14. Cold brew kitne din chalega fridge mein kholne ke baad?",
+    "answer": "Daily Brew cold brew ko kholne ke baad 7 din ke andar khatam kar lena chahiye. Ise fridge mein 2–6°C par store karein.",
+    "input_tokens": 809,
+    "output_tokens": 36,
+    "latency_s": 1.25
+  },
+  {
+    "question": "15. Bhai, ek cup instant coffee mein kitna caffeine hota hai aur kaise banate hain?",
+    "answer": "Daily Brew ki instant coffee ke ek cup mein lagbhag 60 mg caffeine hota hai. Ise banane ke liye, 1 teaspoon (lagbhag 2 g) instant coffee ko 150 ml garam paani ya thande doodh mein mix karein.",
+    "input_tokens": 812,
+    "output_tokens": 58,
+    "latency_s": 1.4
+  }
+]

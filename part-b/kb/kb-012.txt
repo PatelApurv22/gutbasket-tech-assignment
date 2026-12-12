@@ -1,0 +1,3 @@
+id: kb-012
+topic: instant-coffee-caffeine
+text: One cup of Daily Brew instant coffee contains approximately 60 mg of caffeine.

@@ -1,0 +1,3 @@
+id: kb-011
+topic: physical-cafe-information
+text: The knowledge base does not contain confirmed information about Daily Brew physical cafe locations. Never invent cafe addresses or claim that a cafe exists. Offer to connect customers to support.

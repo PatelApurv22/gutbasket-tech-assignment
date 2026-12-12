@@ -1,0 +1,3 @@
+id: kb-014
+topic: customer-support-escalation
+text: For unresolved order issues, customers should contact the support team. Ask for the order number when necessary. Never invent order status, tracking information, or delivery updates.

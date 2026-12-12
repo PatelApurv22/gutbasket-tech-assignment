@@ -1,0 +1,13 @@
+ticket_id,customer_phone,created_at,channel,message,status
+T501,9876500011,2026-11-26T11:00:00,whatsapp,where is my order??,open
+T502,9876500033,2026-11-26T12:30:00,email,"I never got my coffee, refund please",open
+T503,9876500011,2026-12-08T10:15:00,email,Following up again on my cold brew order,open
+T504,9811362459,2026-12-05T09:30:00,whatsapp,Where is my parcel?,open
+T505,9811362459,2026-12-09T16:45:00,email,Still waiting for a tracking update,open
+T506,9816172803,2026-12-03T16:00:00,whatsapp,Can you share the AWB number for my order?,open
+T507,9861536717,2026-12-02T16:00:00,whatsapp,Delivered status shows but I did not receive it.,open
+T508,9895125977,2026-12-10T09:00:00,whatsapp,"Order still shows packed, when will it ship?",open
+T509,9882238741,2026-12-10T14:00:00,whatsapp,"Order still shows packed, when will it ship?",open
+T510,9897226012,2026-12-07T15:00:00,email,"Package was returned to origin, please help.",open
+T511,9836998038,2026-12-02T10:00:00,whatsapp,"Hi, any update on my shipment?",resolved
+T512,9863339667,2026-12-02T11:00:00,email,Tracking has not updated in 5 days.,resolved
