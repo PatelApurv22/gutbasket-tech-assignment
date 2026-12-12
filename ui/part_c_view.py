@@ -6,7 +6,6 @@ import sys
 from pathlib import Path
 from typing import Any, Iterable
 
-import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -117,8 +116,6 @@ def _load_orders(conn, query: str, delayed: bool, multi: bool) -> pd.DataFrame:
     if query:
         search_result = search_customer_orders_with_match(conn, query)
         df = _to_df(search_result.get("orders", []))
-        if not df.empty and search_result.get("matched_order_id"):
-            df["is_match"] = df["order_id"].astype(str).eq(str(search_result["matched_order_id"]))
         if filtering and not df.empty:
             allowed = _to_df(filter_orders(conn, delayed, multi))
             ids = set(allowed["order_id"]) if "order_id" in allowed else set()
@@ -138,8 +135,6 @@ def _enrich_orders(df: pd.DataFrame, counts: dict[str, int]) -> pd.DataFrame:
     df["age_days"] = [order_age_days(r) for r in records]
     df["delayed"] = [bool(is_delayed_shipment(r)) for r in records]
     df["open_tickets"] = df["customer_phone"].map(lambda p: int(counts.get(p, 0)))
-    if "is_match" not in df:
-        df["is_match"] = False
     return df
 
 
@@ -159,8 +154,6 @@ def _render_orders_table(df: pd.DataFrame, query: str, delayed: bool, multi: boo
 
     def alerts(row: pd.Series) -> str:
         tags = []
-        if row["is_match"]:
-            tags.append("🔎 Match")
         if row["delayed"]:
             tags.append("⏱ Delayed")
         if row["open_tickets"] > 1:
@@ -286,7 +279,7 @@ def _render_tickets(conn, visible_phones: Iterable[str] | None) -> None:
     if visible_phones is not None:
         keep = {str(p) for p in visible_phones}
         groups = [g for g in groups if str(g["customer_phone"]) in keep]
-    groups.sort(key=lambda g: (-int(g.get("open_count", 0)), str(g.get("customer_name", ""))))
+    groups.sort(key=lambda g: (-len(g["tickets"]), str(g.get("customer_name", ""))))
 
     total = sum(len(g["tickets"]) for g in groups)
     scoped = "for customers in view" if visible_phones is not None else "across all customers"
@@ -313,7 +306,7 @@ def _render_tickets(conn, visible_phones: Iterable[str] | None) -> None:
                     st.divider()
 
 
-def _render_dashboard_tab(conn) -> None:
+def _render_dashboard(conn) -> None:
     flash = st.session_state.pop("pc_flash", None)
     if flash:
         st.toast(flash, icon="✅")
@@ -321,7 +314,7 @@ def _render_dashboard_tab(conn) -> None:
     stats = get_dashboard_stats(conn) or {}
     render_kpi_row(
         [
-            ("Total orders", f"{int(stats.get('total_orders', 0)):,}", "All time (4 starter + 996 generated)", ""),
+            ("Total orders", f"{int(stats.get('total_orders', 0)):,}", "All time", ""),
             ("Delayed shipments", f"{int(stats.get('delayed_shipments', 0)):,}", "Shipped > 7 days, not delivered", "bad"),
             ("Open tickets", f"{int(stats.get('open_tickets', 0)):,}", "Awaiting a support reply", "warn"),
             ("Repeat complainers", f"{int(stats.get('repeat_customers', 0)):,}", "Customers with 2+ open tickets", "warn"),
@@ -353,79 +346,6 @@ def _render_dashboard_tab(conn) -> None:
     _render_tickets(conn, phones)
 
 
-def _render_architecture_tab(conn) -> None:
-    render_section("Live Order Status Distribution", "Queried directly from part-c/data/support.db")
-    status_rows = conn.execute(
-        "SELECT LOWER(status) AS status, COUNT(*) AS count FROM orders GROUP BY LOWER(status) ORDER BY count DESC"
-    ).fetchall()
-    status_df = pd.DataFrame([dict(r) for r in status_rows])
-    if not status_df.empty:
-        c1, c2 = st.columns([1.4, 1])
-        with c1:
-            chart = (
-                alt.Chart(status_df)
-                .mark_bar(cornerRadiusTopLeft=5, cornerRadiusTopRight=5)
-                .encode(
-                    x=alt.X("status:N", title="Order Status", sort="-y"),
-                    y=alt.Y("count:Q", title="Orders"),
-                    color=alt.Color(
-                        "status:N",
-                        scale=alt.Scale(
-                            domain=["delivered", "shipped", "packed", "returned"],
-                            range=["#34d399", "#fbbf24", "#60a5fa", "#f87171"],
-                        ),
-                        legend=None,
-                    ),
-                    tooltip=["status", "count"],
-                )
-                .properties(height=260, title="1,000 Orders by Status")
-                .configure(background="transparent")
-                .configure_axis(labelColor="#b39f8d", titleColor="#e6b17a", gridColor="#2c2119")
-                .configure_title(color="#e6b17a")
-            )
-            st.altair_chart(chart, width="stretch")
-        with c2:
-            st.dataframe(status_df, hide_index=True, width="stretch")
-
-    render_section("Starter Records Preserved", "part-c/orders.csv & part-c/tickets.csv")
-    s1, s2 = st.columns(2)
-    with s1:
-        st.caption("4 Original Starter Orders (DB10231–DB10234)")
-        starter_orders = conn.execute(
-            "SELECT order_id, customer_name, customer_phone, status, courier, awb, total "
-            "FROM orders WHERE order_id IN ('DB10231','DB10232','DB10233','DB10234') ORDER BY order_id"
-        ).fetchall()
-        st.dataframe(pd.DataFrame([dict(r) for r in starter_orders]), hide_index=True, width="stretch")
-    with s2:
-        st.caption("2 Original Starter Tickets (T501–T502)")
-        starter_tickets = conn.execute(
-            "SELECT ticket_id, customer_phone, channel, status, message "
-            "FROM tickets WHERE ticket_id IN ('T501','T502') ORDER BY ticket_id"
-        ).fetchall()
-        st.dataframe(pd.DataFrame([dict(r) for r in starter_tickets]), hide_index=True, width="stretch")
-
-    render_section("SQLite Schema & 100k-Order Indexing", "part-c/database.py")
-    idx_df = pd.DataFrame(
-        [
-            {"Index / Key": "orders(order_id) PRIMARY KEY", "Purpose": "O(log N) Order ID lookup (~17 comparisons at 100k rows)"},
-            {"Index / Key": "idx_orders_awb ON orders(awb)", "Purpose": "O(log N) AWB tracking number lookup"},
-            {"Index / Key": "idx_orders_phone_created ON orders(customer_phone, created_at DESC)", "Purpose": "Locates customer orders and returns newest-first without extra sorting"},
-            {"Index / Key": "idx_orders_status_created ON orders(status, created_at)", "Purpose": "Fast >7-day delayed shipment scan"},
-            {"Index / Key": "idx_tickets_phone_status ON tickets(customer_phone, status)", "Purpose": "Fast GROUP BY for repeat open-ticket detection"},
-            {"Index / Key": "idx_tickets_status_created ON tickets(status, created_at DESC)", "Purpose": "Fast open ticket queue ordering"},
-        ]
-    )
-    st.dataframe(idx_df, hide_index=True, width="stretch")
-
-    render_section("Automated Test Suite", "part-c/tests/test_part_c.py (9 tests)")
-    st.markdown(
-        "- `test_starter_records_preserved_in_workspace_csvs` · `test_data_generator_creates_1000_orders_without_overwriting_starters`\n"
-        "- `test_sqlite_indexes_and_csv_import` · `test_search_by_phone_order_id_and_awb_newest_first`\n"
-        "- `test_delayed_shipment_flagging` · `test_repeat_open_tickets_and_suggested_replies`\n"
-        "- `test_send_ticket_reply_persists_and_resolves` · `test_group_open_tickets_by_customer` · `test_filter_orders_delayed_and_repeat_with_or_logic`"
-    )
-
-
 def render_part_c() -> None:
     """Render the complete Part C: Order Management & Support Desk section."""
     render_hero(
@@ -439,8 +359,4 @@ def render_part_c() -> None:
         st.error(f"Could not initialise Part C SQLite database: {exc}")
         return
 
-    tabs = st.tabs(["🛠️ Support Dashboard", "🗄️ Schema, Indexes & Starter Data"])
-    with tabs[0]:
-        _render_dashboard_tab(conn)
-    with tabs[1]:
-        _render_architecture_tab(conn)
+    _render_dashboard(conn)

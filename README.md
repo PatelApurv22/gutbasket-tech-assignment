@@ -119,6 +119,14 @@ For partial matching I would add SQLite FTS5 (trigram tokenizer). For many agent
  
 I would keep one codebase and add a config per country (`config/in.json`, `config/ae.json`) holding currency, delivery times, offers and supported languages. Shared KB entries (brewing, storage) would stay in one folder, with country-specific entries (orders, prices, offers) in separate folders. Retrieval would load shared plus the customer's country. For Arabic, TF-IDF over an English KB would not match well, so I would test multilingual embeddings and add Arabic questions to the evaluation set.
  
+
+## A decision I made against the AI's suggestion
+ 
+- **AI suggested:** A dashboard split into three tabs (search, open tickets, orders and flags).
+- **I decided:** To put everything on a single page.
+- **Why:** A support agent can move through search, filters and tickets without switching tabs, and the same information is not repeated across views.
+ 
+ 
 ## What I'd do next with another week
  
 1. Fix the missing storage temperature (Q2, Q14), the unclear cafe reply (Q10) and the off-topic redirect (Q12), then rerun and rescore both versions.
