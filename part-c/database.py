@@ -114,13 +114,13 @@ def import_csv_to_db(
             """,
             [
                 (
-                    row["order_id"].strip(),
+                    row["order_id"].strip().upper(),
                     row["customer_phone"].strip(),
                     row["customer_name"].strip(),
                     row["created_at"].strip(),
                     row["status"].strip().lower(),
                     (row.get("courier") or "").strip(),
-                    (row.get("awb") or "").strip(),
+                    (row.get("awb") or "").strip().upper(),
                     (row.get("pincode") or "").strip(),
                     row["items"].strip(),
                     int(row["total"]),
@@ -186,7 +186,7 @@ def resolve_customer_match(
 
     # 1. Check Order ID (primary key lookup)
     row = conn.execute(
-        "SELECT order_id, customer_phone FROM orders WHERE UPPER(order_id) = ? LIMIT 1",
+        "SELECT order_id, customer_phone FROM orders WHERE order_id = ? LIMIT 1",
         (q_upper,),
     ).fetchone()
     if row:
@@ -194,7 +194,7 @@ def resolve_customer_match(
 
     # 2. Check AWB (indexed lookup)
     row = conn.execute(
-        "SELECT order_id, customer_phone FROM orders WHERE UPPER(awb) = ? AND awb != '' LIMIT 1",
+        "SELECT order_id, customer_phone FROM orders WHERE awb = ? AND awb != '' LIMIT 1",
         (q_upper,),
     ).fetchone()
     if row:
