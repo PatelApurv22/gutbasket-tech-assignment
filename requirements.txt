@@ -4,4 +4,3 @@ python-dotenv
 scikit-learn
 pytest
 google-genai
-google-genai
