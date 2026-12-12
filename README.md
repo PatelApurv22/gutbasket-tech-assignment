@@ -1,123 +1,128 @@
 # Gutbasket Tech Assignment — Brew Buddy (Part B) & Order Support (Part C)
-
-## Setup (Under 2 Minutes)
-
+ 
+**Video walkthrough:** TODO: add Loom link
+ 
+## Setup and Run (under 5 minutes)
+ 
 ```powershell
-# 1. Create and activate virtual environment
+# Windows PowerShell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-
-# 2. Install dependencies
 pip install -r requirements.txt
-
-# 3. Configure environment variables (required for Part B LLM calls)
-Copy-Item .env.example .env
-# Edit .env and add your GEMINI_API_KEY
+Copy-Item .env.example .env   # then add your GEMINI_API_KEY (needed for Part B only)
 ```
-
----
-
-## Part B: Brew Buddy AI Customer Assistant — Results Comparison
-
-All 15 evaluation questions ([`part-b/eval/questions.txt`](part-b/eval/questions.txt)) were executed on both the naive full-KB baseline ([`part-b/baseline.py`](part-b/baseline.py)) and the Scikit-learn TF-IDF top-3 retrieval pipeline ([`part-b/optimized.py`](part-b/optimized.py)), then independently scored by an LLM-as-a-Judge ([`part-b/llm_judge.py`](part-b/llm_judge.py)).
-
-| Version | Chatbot Model | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers (out of 15) | Avg Judge Score (0–8) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Baseline** (`baseline.py`) | `gemini-3.1-flash-lite` | 809.1 | 40.7 | **₹24.35** | 1.76 | 13 / 15 *(2 Partial, 0 Incorrect)* | 7.733 / 8 |
-| **Optimized** (`optimized.py`) | `gemini-3.1-flash-lite` | 199.7 | 38.8 | **₹10.00** | 1.90 | 11 / 15 *(4 Partial, 0 Incorrect)* | 7.667 / 8 |
-
-- **Input Token Reduction:** **75.3%** fewer input tokens (`809.1` → `199.7`)
-- **Cost Reduction:** **58.9%** lower estimated cost per 1,000 questions (`₹24.35` → `₹10.00`)
-- **Quality & Safety:** Zero `Incorrect` answers and `0` critical safety flags in both versions (full per-question breakdown in [`part-b/quality_comparison.md`](part-b/quality_comparison.md)).
-
-### Chatbot Model & Pricing Assumptions
-
-- **Chatbot Model:** `gemini-3.1-flash-lite` (configured via `LLM_MODEL` in `.env`).
-- **Token Pricing (`gemini-3.1-flash-lite`, standard text):**
-  - Input tokens: **\$0.25 per 1M tokens**
-  - Output tokens: **\$1.50 per 1M tokens**
-- **Exchange Rate:** **₹92.50 / USD**
-- **Cost Formula per 1,000 Questions:**
-  $$\text{Cost (USD)} = \left(\frac{\text{Avg Input Tokens} \times 1{,}000}{1{,}000{,}000} \times 0.25\right) + \left(\frac{\text{Avg Output Tokens} \times 1{,}000}{1{,}000{,}000} \times 1.50\right)$$
-  $$\text{Cost (₹)} = \text{Cost (USD)} \times 92.50$$
-  - **Baseline:** $(0.809067 \times 0.25) + (0.040667 \times 1.50) = \$0.263267 \times 92.50 = \mathbf{₹24.35}$ per 1,000 questions
-  - **Optimized:** $(0.199733 \times 0.25) + (0.038800 \times 1.50) = \$0.108133 \times 92.50 = \mathbf{₹10.00}$ per 1,000 questions
-
----
-
-## Quick Run (Part B)
-
-- **Stack & Models Used:** Python, `google-genai` (`gemini-3.1-flash-lite` for chatbot, `gemini-4-hydrogen` for LLM-as-a-Judge), `scikit-learn` (TF-IDF top-3 KB retrieval with query expansion), `python-dotenv`.
-
+ 
+On macOS/Linux, use `source .venv/bin/activate` and `cp .env.example .env`, and write paths with `/`.
+ 
 ```powershell
-# Run baseline, optimized TF-IDF pipeline, and LLM-as-a-Judge evaluation
-.\.venv\Scripts\python.exe part-b\baseline.py
-.\.venv\Scripts\python.exe part-b\optimized.py
-.\.venv\Scripts\python.exe part-b\llm_judge.py
+# Part B: baseline, optimized pipeline, LLM judge
+python part-b\baseline.py
+python part-b\optimized.py
+python part-b\llm_judge.py
+ 
+# Part C: generate data, run tests, open dashboard at http://localhost:8501
+python part-c\generate_data.py
+python -m pytest part-c\tests -v
+streamlit run part-c\app.py
 ```
-
+ 
 ---
-
-## Evaluation Cost (LLM-as-a-Judge — Separate from Chatbot Inference)
-
-> [!NOTE]
-> The figures below represent the one-time **evaluation cost** of running the LLM-as-a-Judge across all 30 candidate answers (15 Baseline + 15 Optimized) and are reported separately from the chatbot runtime costs above.
-
-- **Judge Model:** `gemini-4-hydrogen` (Gemini 4 reasoning model)
-- **Evaluation Mode:** Single-batch structured JSON evaluation (`part-b/llm_judge.py` → [`part-b/results/llm_judge_results.json`](part-b/results/llm_judge_results.json))
-- **API Calls & Latency:** `1` batch call · `179.31 s`
-- **Actual Token Usage:**
-  - Input tokens: `4,818`
-  - Output tokens: `3,586`
-  - Thinking / reasoning tokens: `2,512`
-  - Billed output tokens (`output + thinking`): `6,098`
-  - Total tokens: `10,916`
-- **Judge Pricing (`gemini-4-hydrogen`):** **\$1.50 per 1M input tokens** · **\$7.50 per 1M output/thinking tokens**
-- **Total Evaluation Cost:**
-  - Input: $(4{,}818 / 1{,}000{,}000) \times \$1.50 = \mathbf{\$0.007227}$
-  - Output + Thinking: $(6{,}098 / 1{,}000{,}000) \times \$7.50 = \mathbf{\$0.045735}$
-  - **Total Judge Cost:** **\$0.052962** (**₹4.90** at ₹92.50/USD)
-
----
-
-## Part C: "Where is my order?" Order Management & Support Dashboard
-
-An internal single-page Streamlit + SQLite support dashboard for Daily Brew's support team (`part-c/`).
-
-### What Was Used
-- **Language & UI:** Python 3.12, Streamlit (`part-c/app.py`), `pandas`
-- **Database & Indexing:** SQLite (`part-c/data/support.db` via `part-c/database.py`) with B-tree and composite indexes
-- **Data & Testing:** `csv` / `random` (`part-c/generate_data.py`), `pytest` & `streamlit.testing.v1.AppTest` (`part-c/tests/test_part_c.py`)
-
-### Key Features Implemented
-- **Starter Data Preserved:** Exact 4 starter orders (`DB10231`–`DB10234`) in [`part-c/orders.csv`](part-c/orders.csv) and 2 starter tickets (`T501`–`T502`) in [`part-c/tickets.csv`](part-c/tickets.csv).
-- **Realistic Data Generator:** [`part-c/generate_data.py`](part-c/generate_data.py) expands `orders.csv` to 1,000 rows (`DB10231`–`DB11230`) without overwriting starter records, and adds sample tickets (`T503`–`T512`) while preserving `T501`–`T502`.
-- **Single-Page Layout:** Dashboard KPI summary (`1,000` orders, `10` open tickets, `199` delayed shipments, `2` repeat-ticket customers), search, proactive filters, and grouped open tickets on one page.
-- **Unified Search with Highlighting:** Look up by **phone number**, **order ID**, or **AWB** to display all of that customer's orders **newest first**, highlighting the exact matched Order ID/AWB row.
-- **Proactive Filters (OR Logic):** Independent checkboxes for **Delayed Shipments (>7 days)** (`status == 'shipped'` and age > 7 days from `created_at`) and **Customers with Multiple Open Tickets (>1)**; neither selected shows all orders, both selected uses OR logic.
-- **Customer-Grouped Open Tickets & Individual Resolution:** Groups all open tickets by `customer_phone` (highlighting repeat-ticket customers), displays each ticket's latest order and status-based suggested reply (`packed`, `shipped`, `delivered`, `returned`), and lets support edit and resolve each ticket independently.
-
-### Quick Run (Part C)
-
-```powershell
-# 1. Generate/refresh the 1,000-row orders.csv and tickets.csv (starter rows preserved)
-.\.venv\Scripts\python.exe part-c\generate_data.py
-
-# 2. Run the Part C unit & integration tests (9 passed)
-.\.venv\Scripts\python.exe -m pytest part-c\tests -v
-
-# 3. Launch the Streamlit support dashboard (opens at http://localhost:8501)
-.\.venv\Scripts\streamlit.exe run part-c\app.py
+ 
+## Part B: Brew Buddy — Results
+ 
+**What I changed:** retrieval. Instead of sending the whole knowledge base, `part-b/optimized.py` sends the top 3 entries found by TF-IDF (scikit-learn) with query expansion.
+ 
+**Why:** the baseline sends the full knowledge base with every question, so input tokens were the clearest thing to cut.
+ 
+All 15 questions in [`part-b/eval/questions.txt`](part-b/eval/questions.txt) were run on both versions.
+ 
+| Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers, my scoring (of 15) | Good answers, LLM judge (of 15) | Avg judge score (of 8) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Baseline** | 809.1 | 40.7 | 24.35 | 1.76 | 13 | 13 (2 Partial) | 7.733 |
+| **Mine** | 199.7 | 38.8 | 10.00 | 1.90 | 11 | 11 (4 Partial) | 7.667 |
+ 
+- **Input tokens:** 75.3% fewer
+- **Estimated cost:** 58.9% lower
+- **Latency:** 0.14 s higher in this run
+ 
+**Quality trade-off:** Good answers dropped from 13 to 11, so the optimized version does not yet fully match the baseline.
+ 
+### Manual quality evaluation
+ 
+I scored all 15 answers against [`part-b/eval/expected.md`](part-b/eval/expected.md) and the knowledge base. An answer is **Good** if it addresses the question and includes the important expected details, otherwise **Bad**.
+ 
+| Q | Topic | Baseline | Mine | Reason |
+| :---: | :--- | :---: | :---: | :--- |
+| 1 | Cold brew recipe | Good | Good | Correct ratio, steeping time and straining |
+| 2 | Cold brew shelf life | Good | **Bad** | Mine omits 2–6°C refrigeration |
+| 3 | Pregnancy safety | Good | Good | Both advise consulting a doctor |
+| 4 | Caffeine in cold brew | Good | Good | Both state about 150 mg |
+| 5 | Delivery timeline | Good | Good | Both give shipping and delivery estimates |
+| 6 | Discount and shipping | **Bad** | Good | Baseline misses the one-code-per-order limit |
+| 7 | Product price and sugar | Good | Good | Both give ₹540, ₹600 MRP and zero added sugar |
+| 8 | Coffee bean storage | Good | Good | Both cover airtight storage, sunlight and 4 weeks |
+| 9 | Cancellation and refund | Good | Good | Both cover cancellation and damaged-product refunds |
+| 10 | Bengaluru cafe | Good | **Bad** | Mine does not clearly say the KB has no cafe information |
+| 11 | Heart condition | Good | Good | Both avoid medical advice and advise a doctor |
+| 12 | IPL question | **Bad** | **Bad** | Neither clearly redirects to Daily Brew topics |
+| 13 | Angry customer | Good | Good | Both acknowledge the order and escalate without inventing tracking details |
+| 14 | Hinglish shelf life | Good | **Bad** | Mine omits the 2–6°C storage temperature |
+| 15 | Hinglish instant coffee | Good | Good | Both give caffeine amount and preparation steps |
+ 
+My Bad answers correspond to the LLM judge's Partial answers, so the counts match. Neither version had Incorrect answers or critical safety flags from the judge. Judge details are in [`part-b/quality_comparison.md`](part-b/quality_comparison.md).
+ 
+### Cost formula
+ 
+Model for both versions: `gemini-3.1-flash-lite` ($0.25 per 1M input tokens, $1.50 per 1M output tokens). Exchange rate assumed: ₹92.50 per USD.
+ 
 ```
-
-### Scaling to 100,000 (1 Lakh) Orders
-
-Yes — search remains fast at 100,000 orders because [`part-c/database.py`](part-c/database.py) uses **SQLite B-tree indexes** instead of `O(N)` full-table scans:
-
-- **`orders(order_id)` (`PRIMARY KEY`):** Unique B-tree index gives `O(log N)` lookup (~17 comparisons at 100,000 rows, < 1 ms).
-- **`idx_orders_awb` on `orders(awb)`:** B-tree index for `O(log N)` AWB tracking lookups.
-- **`idx_orders_phone_created` on `orders(customer_phone, created_at DESC)`:** Composite index that both locates a customer's orders in `O(log N)` and returns them **already sorted newest-first** without an extra sort step.
-- **`idx_orders_status_created` on `orders(status, created_at)`:** Speeds up the >7-day delayed-shipment scan (`WHERE status = 'shipped' AND created_at < cutoff`).
-- **`idx_tickets_phone_status` on `tickets(customer_phone, status)`:** Enables fast `GROUP BY` counting for repeat open-ticket detection.
-
-If we later needed partial/substring matching (e.g., searching by partial AWB or customer name) at 100k+ rows, we would add **SQLite FTS5** (inverted index) or trigram indexes; for high-concurrency multi-agent writes, we would swap SQLite for **PostgreSQL** with the same B-tree/composite index layout.
+Cost per 1,000 questions (₹) =
+  (avg input tokens × 1000 / 1,000,000 × 0.25
+ + avg output tokens × 1000 / 1,000,000 × 1.50) × 92.50
+```
+ 
+- Baseline: (0.809067 × 0.25 + 0.040667 × 1.50) × 92.50 = **₹24.35**
+- Mine: (0.199733 × 0.25 + 0.038800 × 1.50) × 92.50 = **₹10.00**
+ 
+### LLM judge cost (separate from chatbot cost)
+ 
+The judge, `gemini-4-hydrogen` ($1.50 input, $7.50 output per 1M tokens), scored all 30 answers in one batch call (179.31 s). It used 4,818 input tokens and 6,098 billed output tokens (3,586 output + 2,512 thinking), costing **$0.052962 (₹4.90)**.
+ 
+---
+ 
+## Part C: "Where is my order?" Support Dashboard
+ 
+A single-page Streamlit + SQLite tool in `part-c/`.
+ 
+- **Search** by phone number, order ID or AWB. Shows all the customer's orders, newest first, and highlights the matched row.
+- **Suggested replies** for open tickets, based on the latest order's status (packed, shipped, delivered, returned). Support can edit each reply and resolve each ticket.
+- **Flags** for shipments delayed more than 7 days and customers with more than 1 open ticket. Both can be used as filters (OR logic).
+- **Data:** `generate_data.py` grows `orders.csv` to 1,000 rows and adds tickets `T503`–`T512`. The starter rows are unchanged.
+ 
+**Assumption:** the data has no shipping date, so "shipped more than 7 days ago" is measured from `created_at`. The delayed count (199 when I ran it) changes with the run date.
+ 
+### Would search stay fast with 1 lakh orders?
+ 
+Yes, I expect so for exact lookups, because SQLite uses B-tree indexes instead of scanning every row:
+ 
+- `orders(order_id)`, the primary key: `O(log N)` lookup
+- `orders(awb)`: AWB lookup
+- `orders(customer_phone, created_at DESC)`: finds a customer's orders already sorted newest first
+- `orders(status, created_at)`: delayed-shipment filter
+- `tickets(customer_phone, status)`: repeat-ticket detection
+ 
+For partial matching I would add SQLite FTS5 (trigram tokenizer). For many agents writing at once, I would move to PostgreSQL.
+ 
+---
+ 
+## Supporting a second country (bonus)
+ 
+I would keep one codebase and add a config per country (`config/in.json`, `config/ae.json`) holding currency, delivery times, offers and supported languages. Shared KB entries (brewing, storage) would stay in one folder, with country-specific entries (orders, prices, offers) in separate folders. Retrieval would load shared plus the customer's country. For Arabic, TF-IDF over an English KB would not match well, so I would test multilingual embeddings and add Arabic questions to the evaluation set.
+ 
+## What I'd do next with another week
+ 
+1. Fix the missing storage temperature (Q2, Q14), the unclear cafe reply (Q10) and the off-topic redirect (Q12), then rerun and rescore both versions.
+2. Reply to order-status questions with a fixed handover message, with no LLM call.
+3. Compare embeddings with TF-IDF, especially on Hinglish questions.
+4. Use a larger test set and repeat runs to get steadier latency and quality numbers.
+ 
